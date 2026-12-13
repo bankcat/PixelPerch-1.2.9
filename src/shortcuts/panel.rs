@@ -186,11 +186,4 @@ impl Panel for ShortcutsPanel {
         }
         true
     }
-
-    fn on_scroll(&mut self, delta: f32) -> bool {
-        let total = self.items.len() as f32 * (CARD_H + CARD_GAP);
-        let max_scroll = (total - 160.0).max(0.0);
-        self.scroll = (self.scroll - delta * 0.25).clamp(0.0, max_scroll);
-        true
-    }
 }
