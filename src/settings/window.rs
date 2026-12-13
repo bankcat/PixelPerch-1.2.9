@@ -78,8 +78,6 @@ const NAV_ICON: f32 = 16.0;
 const NAV_BAR_W: f32 = 3.0;
 const NAV_BAR_H: f32 = 16.0;
 /// The Support link's gap from the sidebar's foot, and its heart's colour.
-const SUPPORT_FOOT: f32 = 16.0;
-const SUPPORT_PINK: Rgba = Rgba(0xE0, 0x4F, 0x8A, 0xFF);
 /// The island preview at the top of Appearance.
 const PREVIEW_H: f32 = 122.0;
 /// Windows' message when the pointer leaves the window.
@@ -714,15 +712,6 @@ impl View {
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
-        if let Some(r) = support_spot(h, self.pages.len()) {
-            self.draw_support(p, r);
-            hits.push((r, Hit::Support));
-        }
-    }
-
-    /// The sidebar's Support link: a heart and its words, lit on hover.
-    fn draw_support(&self, p: &mut Painter, r: RectF) {
-        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{EB52}', tr("Support PixelPerch"));
     }
 
     /// One page in the sidebar: its icon in its colour and its name, on a
@@ -1007,14 +996,6 @@ impl View {
 }
 
 /// A tiny island as the logo, the app's name and "Settings".
-/// Where the Support link sits: at the sidebar's foot, when that is
-/// clear of the pages above it; otherwise only the About card has it.
-fn support_spot(h: f32, pages: usize) -> Option<RectF> {
-    let y = h - SUPPORT_FOOT - NAV_H;
-    let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
-    (y >= below_pages).then_some(RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H })
-}
-
 /// A sidebar line, as Windows' navigation draws it: lit under the pointer;
 /// when chosen, on a lighter layer with a short accent bar at its start.
 fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph: char, name: &str) {
@@ -1260,15 +1241,6 @@ mod tests {
     }
 
     #[test]
-    fn support_sits_at_the_sidebar_foot_only_when_it_fits_under_the_pages() {
-        let n = pages().len();
-        let r = support_spot(H, n).expect("room at the first size");
-        assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
-        assert!(r.y + r.h <= H, "inside the window");
-        assert_eq!(support_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
-    }
-
-    #[test]
     fn every_page_draws_inside_the_window() {
         for page in pages() {
             let hits = drawn("settings-any", &view(page.title, Pointer::default()));
@@ -1313,12 +1285,6 @@ mod tests {
 
     #[test]
     #[ignore = "pictures to look at"]
-    fn picture_settings_about() {
-        drawn("settings-about", &view("Data & about", Pointer::default()));
-    }
-
-    #[test]
-    #[ignore = "pictures to look at"]
     fn picture_settings_ai() {
         let mut v = view("AI", Pointer::default());
         v.cfg.ai.hidden = vec!["poe".into(), "kimi".into()];
@@ -1348,7 +1314,6 @@ mod tests {
         drawn("settings-appearance", &view("Appearance", at(120.0, 98.0)));
         drawn("settings-taskbar", &view("Taskbar", Pointer { at: Some((697.0, 282.0)), down: true }));
         drawn("settings-tabs", &view("Tabs", at(780.0, 190.0)));
-        drawn("settings-data", &view("Data & about", at(330.0, 205.0)));
         drawn("settings-calendar", &view("Calendar", Pointer::default()));
         let mut narrow = view("Taskbar", at(330.0, 210.0));
         narrow.size = (MIN_W, MIN_H - 32.0);

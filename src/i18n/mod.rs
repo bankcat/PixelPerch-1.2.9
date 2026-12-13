@@ -58,11 +58,10 @@ pub enum Lang {
     Ru,
     Vi,
     Tr,
-    Th,
 }
 
 impl Lang {
-    pub const ALL: [Lang; 13] = [Lang::En, Lang::PtBr, Lang::ZhCn, Lang::Es, Lang::Fr, Lang::De, Lang::Hi, Lang::Ja, Lang::Ko, Lang::Ru, Lang::Vi, Lang::Tr, Lang::Th];
+    pub const ALL: [Lang; 12] = [Lang::En, Lang::PtBr, Lang::ZhCn, Lang::Es, Lang::Fr, Lang::De, Lang::Hi, Lang::Ja, Lang::Ko, Lang::Ru, Lang::Vi, Lang::Tr];
 
     /// Its value for `general.language`.
     pub fn code(self) -> &'static str {
@@ -79,7 +78,6 @@ impl Lang {
             Lang::Ru => "ru",
             Lang::Vi => "vi",
             Lang::Tr => "tr",
-            Lang::Th => "th",
         }
     }
 
@@ -98,7 +96,6 @@ impl Lang {
             Lang::Ru => "Русский",
             Lang::Vi => "Tiếng Việt",
             Lang::Tr => "Türkçe",
-            Lang::Th => "ภาษาไทย",
         }
     }
 
@@ -118,7 +115,6 @@ impl Lang {
             Lang::Ru => "ru-RU",
             Lang::Vi => "vi-VN",
             Lang::Tr => "tr-TR",
-            Lang::Th => "th-TH",
         }
     }
 
@@ -141,7 +137,6 @@ impl Lang {
             Lang::Ru => include_str!("lang/ru.txt"),
             Lang::Vi => include_str!("lang/vi.txt"),
             Lang::Tr => include_str!("lang/tr.txt"),
-            Lang::Th => include_str!("lang/th.txt"),
         }
     }
 
@@ -203,7 +198,6 @@ pub fn from_locale(name: &str) -> Option<Lang> {
         "ko" => Lang::Ko,
         "ru" => Lang::Ru,
         "vi" => Lang::Vi,
-        "th" => Lang::Th,
         "tr" => Lang::Tr,
         _ => return None,
     })

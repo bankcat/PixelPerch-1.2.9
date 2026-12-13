@@ -284,7 +284,6 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
-        PanelId::Shortcuts => Box::new(crate::shortcuts::panel::ShortcutsPanel::new()),
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
         PanelId::ScreenTime => Box::new(crate::screentime::panel::TimePanel::new()),
         PanelId::Widgets => Box::new(crate::widgets::panel::WidgetsPanel::new()),
@@ -490,7 +489,8 @@ impl App {
         }
         self.update_volume_keys();
         self.update_daily();
-        update::sync(self.cfg.current.general.updates, &self.tx);
+        // This is a custom build: never replace it with the upstream release.
+        update::sync(false, &self.tx);
         self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
             self.preview = None;

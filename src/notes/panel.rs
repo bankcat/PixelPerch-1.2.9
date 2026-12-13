@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 
 use super::{MOST, Note, tidied};
+use crate::clipboard::watch;
 use crate::clipboard::panel::{clear_confirmed, now_unix_ms, relative_time, tick_ms};
 use crate::config::{Rgba, data_dir};
 use crate::events::AppEvent;
@@ -53,6 +54,8 @@ pub struct NotesPanel {
     saved_at: u64,
     delete_armed: Option<u64>,
     scroll: f32,
+    /// When a note was last copied by a click.
+    copied_at: Option<u64>,
     /// The list as drawn last, to know what the wheel is over.
     list: RectF,
     over_list: bool,
@@ -167,7 +170,8 @@ impl NotesPanel {
         let small = TextStyle { size: 11.0, color: theme.subtext, ..TextStyle::default() };
         let now = now_unix_ms();
         let words = if now - n.at_ms < 60_000 { tr("Saved just now").to_string() } else { trf("Saved {} ago", &[&relative_time(now, n.at_ms)]) };
-        p.text(if self.dirty { "…" } else { &words }, RectF { w: foot.w - 110.0, ..foot }, &small);
+        let copied = self.copied_at.is_some_and(|t| tick_ms().saturating_sub(t) < 1500);
+        p.text(if copied { "✓" } else if self.dirty { "…" } else { &words }, RectF { w: foot.w - 110.0, ..foot }, &small);
         let bin = if clear_confirmed(self.delete_armed, tick_ms()) {
             let b = RectF { x: foot.x + foot.w - 96.0, w: 100.0, ..foot };
             p.round_rect(b, b.h / 2.0, faint(DANGER, 0x33));
@@ -207,6 +211,7 @@ impl Panel for NotesPanel {
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
         self.save(false);
+        self.copied_at = self.copied_at.filter(|t| tick_ms().saturating_sub(*t) < 1500);
         self.delete_armed = self.delete_armed.filter(|t| clear_confirmed(Some(*t), tick_ms()));
         self.draw_list(p, RectF { w: LIST_W, ..area }, hits);
         self.draw_note(p, RectF { x: area.x + LIST_W + GAP, w: area.w - LIST_W - GAP, ..area }, hits);
@@ -220,7 +225,17 @@ impl Panel for NotesPanel {
                 self.new_note();
                 self.text.keys.focus(ctx.hwnd);
             }
-            NoteAction::Open(i) => self.open_note(*i),
+            // A click on a note opens it and copies all of its text.
+            NoteAction::Open(i) => {
+                self.open_note(*i);
+                let text = self.text.text();
+                if !text.trim().is_empty() {
+                    match watch::write(ctx.hwnd, watch::Payload::Text(text)) {
+                        Ok(()) => self.copied_at = Some(tick_ms()),
+                        Err(e) => log::debug(&format!("copying the note failed: {e}")),
+                    }
+                }
+            }
             NoteAction::Delete => self.delete(),
         }
         true
@@ -232,7 +247,7 @@ impl Panel for NotesPanel {
 
     /// Only until what was written is kept, or the question is gone.
     fn tick_ms(&self) -> Option<u32> {
-        (self.dirty || self.delete_armed.is_some()).then_some(500)
+        (self.dirty || self.delete_armed.is_some() || self.copied_at.is_some()).then_some(500)
     }
 
     fn on_char(&mut self, c: char, ctx: &mut Ctx) -> bool {
