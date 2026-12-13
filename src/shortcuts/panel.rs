@@ -57,7 +57,7 @@ impl ShortcutsPanel {
 }
 
 fn store_path() -> PathBuf {
-    crate::store::dir().join("shortcuts.json")
+    crate::config::data_dir().join("shortcuts.json")
 }
 
 fn load_shortcuts() -> Vec<ShortcutItem> {
@@ -99,6 +99,14 @@ fn faint(c: Rgba, a: u8) -> Rgba {
 impl Panel for ShortcutsPanel {
     fn id(&self) -> PanelId {
         PanelId::Shortcuts
+    }
+
+    fn on_open(&mut self, _ctx: &mut Ctx) {}
+
+    fn on_close(&mut self, _ctx: &mut Ctx) {}
+
+    fn on_event(&mut self, _e: &crate::events::AppEvent, _ctx: &mut Ctx) -> bool {
+        false
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
