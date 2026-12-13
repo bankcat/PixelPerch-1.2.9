@@ -27,6 +27,8 @@ pub enum PanelId {
     Clipboard,
     Notifications,
     Controls,
+    Apps,
+    Bookmarks,
 }
 
 impl PanelId {
@@ -47,6 +49,8 @@ impl PanelId {
             PanelId::Clipboard => "clipboard",
             PanelId::Notifications => "notifications",
             PanelId::Controls => "controls",
+            PanelId::Apps => "apps",
+            PanelId::Bookmarks => "bookmarks",
         }
     }
 
@@ -60,8 +64,8 @@ impl PanelId {
             "widgets" => Some(PanelId::Widgets),
             "wallpapers" => Some(PanelId::Wallpapers),
             "search" => Some(PanelId::Search),
-            "tools" => Some(PanelId::Tools),
-            "shelf" => Some(PanelId::Shelf),
+            "apps" => Some(PanelId::Apps),
+            "bookmarks" => Some(PanelId::Bookmarks),
             "taskmgr" => Some(PanelId::TaskMgr),
             "screentime" => Some(PanelId::ScreenTime),
             "clipboard" => Some(PanelId::Clipboard),
@@ -89,6 +93,8 @@ impl PanelId {
             PanelId::Clipboard => k!("Clipboard"),
             PanelId::Notifications => k!("Notifications"),
             PanelId::Controls => k!("Quick Controls"),
+            PanelId::Apps => k!("Shortcuts"),
+            PanelId::Bookmarks => k!("Bookmarks"),
         }
     }
 
@@ -110,6 +116,8 @@ impl PanelId {
             PanelId::Clipboard => '\u{E77F}',
             PanelId::Notifications => '\u{EA8F}',
             PanelId::Controls => '\u{E713}',
+            PanelId::Apps => '\u{ECAA}',
+            PanelId::Bookmarks => '\u{E734}',
         }
     }
 }

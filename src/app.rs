@@ -290,6 +290,8 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Wallpapers => Box::new(crate::wallpaper::panel::WallPanel::new()),
         PanelId::Search => Box::new(crate::search::panel::SearchPanel::new()),
         PanelId::Tools => Box::new(tools::panel::ToolsPanel::new()),
+        PanelId::Apps => Box::new(crate::launch::LaunchPanel::new(false)),
+        PanelId::Bookmarks => Box::new(crate::launch::LaunchPanel::new(true)),
         PanelId::TaskMgr => Box::new(crate::taskmgr::panel::TaskPanel::new()),
         PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
         PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
@@ -1194,6 +1196,7 @@ impl App {
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
             AppEvent::CloseIsland => self.collapse(),
+            AppEvent::Picked(path) => self.route_to_panels(&AppEvent::Picked(path)),
             AppEvent::Tool(n) => {
                 self.on_tool(&n);
                 self.route_to_panels(&AppEvent::Tool(n));
