@@ -389,6 +389,8 @@ pub enum BarMonitors {
     #[default]
     All,
     Primary,
+    /// One bar, on the screen the pointer is on.
+    Follow,
 }
 
 /// Which screen edge the taskbar sits on.

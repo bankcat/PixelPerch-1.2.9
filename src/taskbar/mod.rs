@@ -55,6 +55,7 @@ pub(super) fn pace() -> f32 {
 }
 use std::collections::{HashMap, VecDeque};
 
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Power::{HPOWERNOTIFY, RegisterPowerSettingNotification, UnregisterPowerSettingNotification};
 use windows::Win32::System::SystemServices::{GUID_ACDC_POWER_SOURCE, GUID_BATTERY_PERCENTAGE_REMAINING, MK_LBUTTON};
@@ -88,6 +89,9 @@ use watchdog::Watchdog;
 /// Between the dock's strip and Windows' Search moved clear of it.
 const SEARCH_GAP_DIP: f32 = 8.0;
 const TIMER_CLOCK: usize = 1;
+/// Watches which screen the pointer is on, for "Follow mouse".
+const TIMER_FOLLOW: usize = 40;
+const FOLLOW_MS: u32 = 250;
 /// Drops flyouts once their closing fade is over.
 const TIMER_FADE: usize = 2;
 /// After Explorer came back: hides its taskbar again as it finishes starting.
@@ -800,6 +804,9 @@ impl Host {
             unsafe {
                 SetTimer(Some(b.hwnd), TIMER_CLOCK, clock::delay_now(), None);
                 SetTimer(Some(b.hwnd), TIMER_LANG_WATCH, LANG_WATCH_MS, None);
+                if self.cfg.monitors == crate::config::BarMonitors::Follow {
+                    SetTimer(Some(b.hwnd), TIMER_FOLLOW, FOLLOW_MS, None);
+                }
             }
         }
     }
@@ -913,6 +920,16 @@ impl Host {
             let gap = (SEARCH_GAP_DIP * bar.monitor.scale).round() as i32;
             geometry::clear_of(panel, bar.area, bar.side, gap)
         });
+    }
+
+    /// Moves the bar to the pointer's screen, but not in the middle of a drag.
+    fn follow_pointer(&mut self) {
+        // SAFETY: reads a button's state only.
+        let held = unsafe { [VK_LBUTTON, VK_RBUTTON].iter().any(|k| GetAsyncKeyState(i32::from(k.0)) < 0) };
+        let Some(at) = monitors::cursor_monitor() else { return };
+        if !held && self.bars.iter().all(|b| b.monitor.id != at.id) {
+            self.on_displays_changed();
+        }
     }
 
     fn on_displays_changed(&mut self) {
@@ -1219,6 +1236,7 @@ impl Host {
             WM_TIMER if wp.0 == TIMER_EXPLORER => self.on_explorer_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_DEAD => self.on_dead_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_LANG_WATCH => self.refresh_lang(),
+            WM_TIMER if wp.0 == TIMER_FOLLOW => self.follow_pointer(),
             WM_TIMER if wp.0 == TIMER_LANG => {
                 unsafe {
                     let _ = KillTimer(Some(hwnd), TIMER_LANG);

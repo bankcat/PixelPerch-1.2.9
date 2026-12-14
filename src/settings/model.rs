@@ -331,10 +331,11 @@ pub fn pages() -> Vec<Page> {
                     Control::Choice {
                         table: "taskbar",
                         key: "monitors",
-                        options: &[("all", k!("Every screen")), ("primary", k!("Main screen"))],
+                        options: &[("all", k!("Every screen")), ("primary", k!("Main screen")), ("follow", k!("Follow mouse"))],
                         get: |c| match c.taskbar.monitors {
                             BarMonitors::All => "all",
                             BarMonitors::Primary => "primary",
+                            BarMonitors::Follow => "follow",
                         },
                     },
                 ).apart(),

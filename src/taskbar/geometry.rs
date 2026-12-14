@@ -92,6 +92,11 @@ pub fn wanted_monitors(all: &[MonitorInfo], mode: BarMonitors) -> Vec<MonitorInf
     match mode {
         BarMonitors::All => all.to_vec(),
         BarMonitors::Primary => all.iter().find(|m| m.primary).or(all.first()).cloned().into_iter().collect(),
+        BarMonitors::Follow => {
+            let at = crate::monitors::cursor_monitor().map(|c| c.id);
+            let here = all.iter().find(|m| Some(&m.id) == at.as_ref());
+            here.or_else(|| all.iter().find(|m| m.primary)).or(all.first()).cloned().into_iter().collect()
+        }
     }
 }
 
